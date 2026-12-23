@@ -52,9 +52,42 @@ I also found that low-confidence tickets were routed to human review correctly b
 
 ![Human review demo](screenshots/hello-demo.png)
 
+## v2: LLM agent (Claude API, tool use)
+
+`llm_agent.py` replaces the fixed templates with a Claude agent. Per ticket it:
+
+1. calls `search_knowledge_base` to find the policy that applies (`agent_config/kb.json`, 11 fictional provider policies);
+2. calls `submit_triage` once, with strict JSON: category, priority, confidence, reasoning, KB articles used and a draft reply grounded in those articles;
+3. passes through code-level guards: outages are always urgent, and confidence below 0.6, an "unclear" ticket, a refusal or any API error goes to **Human review** with a general reply.
+
+The v1 logistic regression stays as the baseline (`agent.py`).
+
+```
+ticket -> Claude (tool use) <-> search_knowledge_base
+                 |
+           submit_triage (JSON) -> guards -> route + draft reply  /  Human review
+```
+
+## Evaluation
+
+One fixed set, `eval/eval_tickets.csv`: 113 synthetic tickets (30 outage, 28 technical, 22 billing, 20 account, 14 unclear/vague) with slang, typos, mixed issues, single-home "no internet" lookalikes and vague one-liners. The labels were written by the author with AI help against the rules in `agent_config/system_prompt.md`, and they have **not** been independently reviewed. None of the tickets are in the baseline's training data.
+
+```bash
+python eval.py          # baseline only, free
+python eval.py --llm    # also the LLM agent: needs ANTHROPIC_API_KEY and costs money
+```
+
+Results are written to `results/eval_results.json` and per-ticket `results/predictions_*.csv`. Read the failures there, not only the summary.
+
+Definitions: **accuracy** = category correct over the 99 clear tickets, counting a hand-off to a person as a miss. **Outage recall** = true outages flagged urgent. **False urgent** = non-outage tickets flagged urgent. **Unclear sent to human** = share of the 14 vague tickets routed to a person.
+
+Baseline (logistic regression, run 2026-12-23): accuracy 82.8%, 92.9% when it auto-routes, outage recall 100% (30 of 30), 15 false urgent, 92.9% of unclear tickets sent to a person, $0 per ticket, about 1 ms.
+
+LLM agent: not yet run (no API key was available when this was written). Run `python eval.py --llm` and commit `results/`.
+
 ## Tech stack
 
-Python, pandas, scikit-learn (TF-IDF and logistic regression), Streamlit
+Python, pandas, scikit-learn (TF-IDF and logistic regression, the baseline), Streamlit, Anthropic Python SDK (tool use)
 
 ## Run it yourself
 
@@ -71,5 +104,4 @@ streamlit run app.py
 
 - Test on real, labelled support tickets
 - Connect to the Zendesk API to route tickets automatically
-- Use a large language model to write more personal draft replies
 - Track the success metrics live: routing time, accuracy, and duplicate tickets

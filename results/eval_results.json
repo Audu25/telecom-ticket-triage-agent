@@ -1,0 +1,20 @@
+{
+  "eval_set": "eval/eval_tickets.csv",
+  "baseline_logreg": {
+    "tickets": 113,
+    "clear_tickets": 99,
+    "unclear_tickets": 14,
+    "accuracy_pct": 82.8,
+    "accuracy_when_auto_routed_pct": 92.9,
+    "auto_routed_pct": 42.4,
+    "outage_recall_pct": 100.0,
+    "outages_in_set": 30,
+    "false_urgent_count": 15,
+    "unclear_sent_to_human_pct": 92.9,
+    "cost_per_ticket_usd": 0.0,
+    "latency_median_s": 0.001,
+    "latency_p95_s": 0.001,
+    "api_fallbacks": 0,
+    "run_at": "2026-12-23"
+  }
+}

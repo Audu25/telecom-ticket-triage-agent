@@ -1,0 +1,114 @@
+id,ticket,label,tags,pred_category,priority,confidence,route_to,correct
+E001,whole street dark no wifi no tv since 6 neighbours too,outage,slang,outage,urgent,0.82,Network Operations,1
+E002,"intrnet is ded in my hole building, everyones complaining in the group chat",outage,typo,outage,urgent,0.64,Network Operations,1
+E003,Third day in a row the connection drops for the entire estate every evening around 7pm. Neighbours confirm.,outage,clean,outage,urgent,0.42,Human review,1
+E004,ur network down??? my sister two streets over has same prob,outage,slang,outage,urgent,0.63,Network Operations,1
+E005,"No broadband in all of SE15 as far as I can tell, checked with 3 people",outage,clean,outage,urgent,0.36,Human review,1
+E006,"Cant work from home, whole village lost service after the storm last night",outage,clean,outage,urgent,0.71,Network Operations,1
+E007,"is there a problem in my area? everything's offline since lunch, even my neighbour's mobile signal lol",outage,slang,outage,urgent,0.6,Human review,1
+E008,"Cable box AND internet both gone, flat 4 to flat 9 all same, caretaker says its you lot",outage,clean,outage,urgent,0.58,Human review,1
+E009,"service went down at 3am for whole block, still down, I have a shop to run",outage,clean,outage,urgent,0.76,Network Operations,1
+E010,"mate the entire town has no net, local facebook group is exploding",outage,slang,outage,urgent,0.53,Human review,1
+E011,"got a pole down on Mill Lane, line is hanging, no internet for the road",outage,clean,outage,urgent,0.7,Network Operations,1
+E012,"Internet out. Also my bill was fine this month, just fix the outage please - hole street affected",outage,mixed;typo,outage,urgent,0.82,Network Operations,1
+E013,"no internet since the power cut, power's back but whole close still offline",outage,clean,outage,urgent,0.83,Network Operations,1
+E014,every light on the router is red and so is my neighbours. 20 houses in our cul de sac no service,outage,clean,outage,urgent,0.64,Network Operations,1
+E015,"wifi down for the whole office park, 40 people can't work. landlord says its the provider",outage,clean,outage,urgent,0.39,Human review,1
+E016,"complete blackout on ur service in Greenfield this morning, status page says nothing",outage,slang,outage,urgent,0.83,Network Operations,1
+E017,"Our entire care home has lost internet, residents' alarm system relies on it, urgent",outage,clean,outage,urgent,0.52,Human review,1
+E018,"hi, i know u r busy but the hole of Maple Rd has had no tv or internet since yesterday eve",outage,typo,outage,urgent,0.71,Network Operations,1
+E019,anyone else down?? entire postcode M14 apparently,outage,slang,outage,urgent,0.41,Human review,1
+E020,"Service dead across the whole estate, engineers van parked outside but nothing back yet 5 hrs",outage,clean,outage,urgent,0.9,Network Operations,1
+E021,"Locked out of my account AND the internet's down for all of Birch Ave, which is more urgent?",outage,mixed,outage,urgent,0.56,Human review,1
+E022,"i was charged twice and now the whole street has no internet, great service",outage,mixed,outage,urgent,0.78,Network Operations,1
+E023,"No service in the whole block. Also the router is old, maybe replace it later",outage,mixed,outage,urgent,0.68,Network Operations,1
+E024,"internet gone for me and the 3 houses either side, router restarted twice no change",outage,clean,outage,urgent,0.36,Human review,1
+E025,"Total loss of service neighbourhood wide, started right after your engineers were out yesterday",outage,clean,outage,urgent,0.88,Network Operations,1
+E026,"my whole street got no wifi rn, cant even pay my bill online lol",outage,mixed;slang,outage,urgent,0.38,Human review,1
+E027,"outage?? none of the shops on High St have broadband, card machines down",outage,slang,outage,urgent,0.69,Network Operations,1
+E028,"Hello. Since 22:00 the entire village of Little Marsh has been offline, mobile data too.",outage,clean,outage,urgent,0.54,Human review,1
+E029,"ALL our customers in the building report no tv or internet, I'm the building manager",outage,clean,outage,urgent,0.69,Network Operations,1
+E030,"net down for evrybody here at the uni halls, 200 students no wifi",outage,typo,outage,urgent,0.62,Network Operations,1
+E031,"no internet at all since this morning, only my house, neighbour is fine",technical,lookalike,outage,urgent,0.84,Network Operations,0
+E032,internet is crawling 2mbps on a 500 plan,technical,slang,outage,urgent,0.4,Human review,0
+E033,"wifi keeps cutting out on my ps5 only, other devices fine",technical,slang,technical,normal,0.52,Human review,1
+E034,"router flashing red light, restarted 3 times",technical,lookalike,technical,normal,0.55,Human review,1
+E035,tv box says no signal on every channel but internet works,technical,clean,technical,normal,0.44,Human review,1
+E036,"video calls freeze every few minutes, ping spikes",technical,clean,technical,normal,0.89,Tech Support,1
+E037,"my netflix buffers at night, daytime fine",technical,slang,outage,urgent,0.58,Human review,0
+E038,"cant connect to wifi on my new laptop, phone works",technical,slang,technical,normal,0.53,Human review,1
+E039,ur router is hot to touch and keeps rebooting,technical,slang,technical,normal,0.72,Tech Support,1
+E040,"speedtest says 30down 2up, was getting 300 last week",technical,clean,technical,normal,0.61,Tech Support,1
+E041,intrnet slow agin!!! fix it,technical,typo,technical,normal,0.56,Human review,1
+E042,Wi-Fi drops in the bedroom but the living room is fine,technical,clean,outage,urgent,0.36,Human review,0
+E043,"broadband light is off on my modem, no connection, my house only I think",technical,lookalike,outage,urgent,0.4,Human review,0
+E044,"gaming lag horrible since yesterday, 200ms ping",technical,slang,technical,normal,0.74,Tech Support,1
+E045,smart tv wont stay connected 2 wifi,technical,typo,technical,normal,0.54,Human review,1
+E046,dns errors on all websites but ping to ip works,technical,clean,technical,normal,0.43,Human review,1
+E047,cant get past the router login page to change wifi name,technical,slang,account,normal,0.55,Human review,0
+E048,IPv6 stuff broke my vpn after the firmware update,technical,clean,account,normal,0.47,Human review,0
+E049,wifi extender wont pair with your hub,technical,slang,technical,normal,0.47,Human review,1
+E050,"internet works but only on cable, wifi is totally gone since update",technical,clean,outage,urgent,0.58,Human review,0
+E051,my internet went out when my neighbour's did too?? no wait theirs is fine. just me. orange light,technical,lookalike;mixed,outage,urgent,0.66,Network Operations,0
+E052,Ethernet port 2 on the hub is dead,technical,clean,outage,urgent,0.59,Human review,0
+E053,"intermittent packet loss, ran a traceroute, loss starts at 3rd hop",technical,clean,outage,urgent,0.4,Human review,0
+E054,"charged for premium speed but i only get 40mbps, bill and speed both wrong",technical,mixed,billing,normal,0.69,Billing Team,0
+E055,"Phone line has crackle on every call, broadband drops when it happens",technical,clean,technical,normal,0.32,Human review,1
+E056,wifi password on the hub sticker doesnt work,technical,slang,account,normal,0.55,Human review,0
+E057,"pls help tv pixelating on all channels in the evening, just us",technical,slang,technical,normal,0.31,Human review,1
+E058,u charged me 2x this month!!,billing,slang,billing,normal,0.89,Billing Team,1
+E059,why is my bill £15 higher? nobody told me about a price rise,billing,clean,billing,normal,0.47,Human review,1
+E060,I cancelled in March but you're still taking direct debit,billing,clean,billing,normal,0.31,Human review,1
+E061,"refund pls, charged for engineer visit that never came",billing,slang,billing,normal,0.61,Billing Team,1
+E062,payment failed but money left my account,billing,clean,billing,normal,0.74,Billing Team,1
+E063,"paid my bill twice by accident, can i get one back",billing,slang,billing,normal,0.8,Billing Team,1
+E064,ive got a late fee but i paid on the 2nd,billing,slang,billing,normal,0.4,Human review,1
+E065,Can I move my billing date to the 28th when I get paid,billing,clean,billing,normal,0.63,Billing Team,1
+E066,invoice shows a router rental fee i dont have a router rental,billing,slang,billing,normal,0.4,Human review,1
+E067,bill says £0 credit for the outage I was promised,billing,clean,billing,normal,0.49,Human review,1
+E068,"card expired, how do i update card for monthly payments",billing,slang,billing,normal,0.72,Billing Team,1
+E069,chargd me for a sports package i never ordered!!,billing,typo,billing,normal,0.47,Human review,1
+E070,Statement has two line items for 'static IP' I never asked for,billing,clean,outage,urgent,0.37,Human review,0
+E071,direct debit failed because of your bank sort code change??,billing,slang,billing,normal,0.69,Billing Team,1
+E072,why am i being billed for the old address after moving,billing,slang,billing,normal,0.36,Human review,1
+E073,can u send me vat invoices for last 6 months,billing,slang,billing,normal,0.64,Billing Team,1
+E074,"i got a bill for £340 for roaming, what",billing,slang,billing,normal,0.49,Human review,1
+E075,promo price ended early. was told 12mo got 9,billing,slang,billing,normal,0.44,Human review,1
+E076,received a final demand letter but I'm up to date,billing,clean,billing,normal,0.29,Human review,1
+E077,"billing says overdue but my bank shows it paid, ref attached",billing,slang,billing,normal,0.55,Human review,1
+E078,"I need a refund, internet barely worked for two weeks",billing,mixed,billing,normal,0.38,Human review,1
+E079,"monies taken 3x, ive no food money now, sort it",billing,slang,billing,normal,0.47,Human review,1
+E080,forgot password and the reset email never arrives,account,clean,account,normal,0.85,Account Services,1
+E081,locked out after too many tries,account,slang,outage,urgent,0.41,Human review,0
+E082,change the email on my account to the new one,account,clean,account,normal,0.9,Account Services,1
+E083,"update my address, moving next week",account,slang,account,normal,0.6,Human review,1
+E084,i want to upgrade to the gigabit plan,account,slang,account,normal,0.91,Account Services,1
+E085,please cancel my subscription end of month,account,clean,account,normal,0.83,Account Services,1
+E086,add my husband as an authorised user,account,clean,account,normal,0.46,Human review,1
+E087,"cant log in to the app, says 'account not found'",account,slang,account,normal,0.94,Account Services,1
+E088,2fa code goes to my old phone number,account,slang,account,normal,0.32,Human review,1
+E089,"pls close my acct, moving abroad",account,slang,account,normal,0.44,Human review,1
+E090,"rename account holder after my divorce, documents attached",account,clean,account,normal,0.52,Human review,1
+E091,my account is showing someone else's name,account,clean,account,normal,0.53,Human review,1
+E092,how do i downgrade my package,account,slang,account,normal,0.51,Human review,1
+E093,username rejected when I register on the site,account,clean,outage,urgent,0.35,Human review,0
+E094,transfer the account to my mum's name,account,clean,account,normal,0.86,Account Services,1
+E095,need to pause my service while im away for 3 months,account,slang,billing,normal,0.51,Human review,0
+E096,reset login pls,account,slang,account,normal,0.84,Account Services,1
+E097,"I think someone hacked my account, my email was changed and I didn't do it",account,clean,account,normal,0.63,Account Services,1
+E098,How do I get my account number? Need it for the new pharmacy form,account,clean,account,normal,0.61,Account Services,1
+E099,update my phone nr on file,account,slang,account,normal,0.47,Human review,1
+E100,hello,unclear,vague,account,normal,0.34,Human review,1
+E101,help,unclear,vague,account,normal,0.34,Human review,1
+E102,it's not working,unclear,vague,technical,normal,0.33,Human review,1
+E103,??,unclear,vague,billing,normal,0.37,Human review,1
+E104,Please call me back,unclear,vague,account,normal,0.6,Human review,1
+E105,i have a problem with my thing,unclear,vague,billing,normal,0.37,Human review,1
+E106,same issue as last time,unclear,vague,technical,normal,0.33,Human review,1
+E107,URGENT!!!!!,unclear,vague,billing,normal,0.4,Human review,1
+E108,Is anybody there,unclear,vague,outage,urgent,0.62,Network Operations,0
+E109,your service is rubbish,unclear,vague,outage,urgent,0.6,Human review,1
+E110,ticket #48213 follow up,unclear,vague,technical,normal,0.36,Human review,1
+E111,Can someone explain what happened yesterday?,unclear,vague,billing,normal,0.32,Human review,1
+E112,thanks,unclear,vague,billing,normal,0.31,Human review,1
+E113,need to talk to someone about my situation,unclear,vague,outage,urgent,0.31,Human review,1
