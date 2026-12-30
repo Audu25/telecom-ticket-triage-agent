@@ -1,107 +1,107 @@
-# Telecom Ticket Triage Agent
+# Telecom Ticket Triage Agent — Senior FDE Upgrade
 
-An AI agent that reads customer support tickets for an internet provider, sorts them by category, flags outages as urgent, routes them to the right team, and drafts a first reply. When it isn't sure, it hands the ticket to a person instead of guessing.
+Production-shaped upgrade of Ufedo Audu's Telecom Ticket Triage Agent
+(original: github.com/Audu25/telecom-ticket-triage-agent · case study:
+ufedoaudu.dev/work/telecom-ticket-triage). This folder is a fresh,
+original implementation of the documented design plus the production
+layer. Nothing here has been pushed or deployed.
 
-> Personal project run as a simulated forward deployed engineering (FDE) engagement. All tickets are synthetic. No real customer or company data is used.
+**Headline (measured, v1 baseline, 2026-12-23):** 82.8% accuracy on 99
+clear hard tickets · 92.9% when auto-routing · 100% outage recall (30/30)
+· 15 false urgents · 92.9% of vague tickets handed to a human · $0/ticket.
+Claude agent: built, **not yet scored** — no numbers are claimed for it.
+Customer and data are synthetic; see `docs/case-study.md` limitations.
 
-![Outage demo](screenshots/outage-demo.png)
+## Run it (one command)
 
-## The customer problem
+```bash
+./run.sh            # creates .venv, installs deps, serves on :8000
+# or the full platform stack (app + Prometheus + Grafana):
+docker compose up --build
+python3 scripts/seed_demo.py --count 120   # SYNTHETIC demo load only
+```
 
-"Dana," head of support at a mid-sized internet provider, receives about 5,000 tickets a day. Every ticket is read by hand before it is routed, so urgent outage tickets wait hours behind password resets. Customers get angry and send duplicate tickets.
+- **Operations console:** http://localhost:8000/ (KPIs, live triage,
+  human-review queue, audit trail, evaluation panel)
+- **API docs:** http://localhost:8000/docs
+- **Prometheus:** http://localhost:9090 (scrapes `/metrics/prometheus`;
+  JSON summary stays at `/metrics`)
+- **Grafana:** http://localhost:3000 (admin / `$GRAFANA_ADMIN_PASSWORD`,
+  default `admin` — local demo only; dashboard provisioned under the
+  Telecom Triage folder)
+- **Kubernetes:** `kubectl apply -k k8s/` — see `k8s/README.md`
+  (shape only, not applied to a live cluster)
 
-**Current process:** tickets arrive by email and web form into Zendesk. Eight agents read each one, tag it as billing, technical, or account, and forward it. Routing takes about 4 hours, over a day when busy.
+Or from the shell:
 
-**Success metrics agreed with the customer:**
-- Outage tickets routed in under 5 minutes
-- Other tickets routed in under 15 minutes (down from 4 hours)
-- At least 90% of tickets tagged correctly
-- Duplicate tickets down by a third
+```bash
+curl -X POST localhost:8000/triage -H 'content-type: application/json' \
+  -d '{"text":"whole street offline, neighbours too"}'
+curl -X POST localhost:8000/webhooks/zendesk -H 'content-type: application/json' \
+  -d '{"ticket":{"id":1,"subject":"help","description":"it is broken"}}'
+curl localhost:8000/review-queue?status=pending
+curl -X POST localhost:8000/review-queue/<id>/approve \
+  -H 'content-type: application/json' \
+  -d '{"reviewer":"ufedo","corrected_category":"technical"}'
+curl localhost:8000/health ; curl localhost:8000/metrics ; curl localhost:8000/metrics/prometheus ; curl localhost:8000/audit
+```
 
-## What I built
+Provider selection: `TRIAGE_PROVIDER=auto|deterministic|claude`.
+`auto` uses Claude only if `ANTHROPIC_API_KEY` is set in your environment;
+otherwise the offline deterministic baseline runs. Keys are never accepted
+in request bodies or written to logs.
 
-| Step | What it does |
+## Test and evaluate
+
+```bash
+.venv/bin/python -m pytest tests/ -q          # guards, PII, API flow
+.venv/bin/python -m eval.run_eval             # offline sample-set scores
+.venv/bin/python -m eval.gate                 # CI regression gate
+ANTHROPIC_API_KEY=... .venv/bin/python -m eval.run_eval --provider claude \
+  --csv <path-to-113-ticket-eval.csv> --out eval/claude_results.json
+```
+
+## Layout
+
+| Path | What |
 |---|---|
-| Classify | Sorts each ticket into outage, technical, billing, or account |
-| Prioritise | Flags outages as URGENT so they jump the queue |
-| Route | Sends each ticket to the right team |
-| Draft | Writes a first reply for a support agent to check |
-| Safety net | If confidence is under 60%, routes to human review with a general reply |
+| `app/main.py` | FastAPI endpoints: / (console), /triage, /webhooks/zendesk, /review-queue, /audit, /health, /metrics, /metrics/prometheus |
+| `app/static/console.html` | Senior operations console (vanilla HTML/CSS/JS, no CDN) |
+| `app/metrics_prom.py` | Dependency-free Prometheus registry (counters, latency histogram, gauges) |
+| `monitoring/` | Prometheus scrape config + provisioned Grafana datasource/dashboard (12 panels) |
+| `k8s/` | Kubernetes manifests: deployment, service, HPA, config/secret templates, ServiceMonitor, dashboard ConfigMap |
+| `scripts/seed_demo.py` | Seeds clearly-labelled SYNTHETIC demo load |
+| `scripts/render_assets.py` | Renders labelled website preview images from a seeded service |
+| `docs/assets/`, `docs/website-assets.md` | Console/dashboard previews + placement & honest captions for ufedoaudu.dev |
+| `app/providers.py` | Provider abstraction: offline deterministic + Claude tool-use |
+| `app/guards.py` | Deterministic guards: outage⇒urgent, <60% or unclear⇒human, general reply on handoff |
+| `app/pii.py` | PII redaction before model/log/storage |
+| `app/service.py` | Orchestration, tracing spans, cost/latency accounting |
+| `app/store.py` | Review queue, append-only audit log (JSONL), metrics |
+| `app/kb.py` | Approved-policy knowledge base |
+| `eval/` | Scoring harness, CI gate, sample eval set + sample results |
+| `tests/` | Guard, PII, provider and end-to-end API tests |
+| `docs/case-study.md` | Senior decision-led case study |
+| `docs/recruiter-assets.md` | 60s / 3min talk tracks, Q&A, LinkedIn + CV bullets |
+| `docs/teach-me-guide.md` | Study guide so Ufedo owns every detail |
+| `Dockerfile`, `docker-compose.yml`, `.github/workflows/ci.yml` | Packaging + CI (tests + eval gate) |
 
-## How I worked (the FDE lifecycle)
+## What remains for Ufedo (needs his approval — NOT done)
 
-1. **Discovery:** interviewed the customer and wrote a brief covering the problem, current process, and success metrics.
-2. **Scoping:** agreed what's in (classify, flag, draft) and out (live Zendesk integration, non-English tickets).
-3. **Data:** a public dataset turned out to be about online shopping, not telecom, so I generated 1,000 synthetic telecom tickets.
-4. **Build and test:** trained a text classifier and tested it on new, messy tickets.
-5. **Iterate:** fixed the problems testing revealed (see below).
-6. **Ship:** a web demo anyone can try.
-
-## Results and what I learned
-
-| Version | Clean test tickets | Messy real-style tickets |
-|---|---|---|
-| First model | 100% | 50% (2 of 4) |
-| Improved model | 100% | 100% (12 of 12) |
-
-The first model scored perfectly on clean data but only 50% on tickets written the way real customers type, with slang like "2x" and "cant." It had memorised template wording instead of learning meaning. I fixed it by adding slang, typos, and varied wording to the training data, and switching to a model that reads pieces of words, so typos still match.
-
-**Honest caveat:** the messy test is 12 synthetic tickets, so real-world accuracy would likely be lower. The next step would be testing on real, labelled tickets.
-
-I also found that low-confidence tickets were routed to human review correctly but still got a category-specific reply, so I changed them to receive a general reply.
-
-![Human review demo](screenshots/hello-demo.png)
-
-## v2: LLM agent (Claude API, tool use)
-
-`llm_agent.py` replaces the fixed templates with a Claude agent. Per ticket it:
-
-1. calls `search_knowledge_base` to find the policy that applies (`agent_config/kb.json`, 11 fictional provider policies);
-2. calls `submit_triage` once, with strict JSON: category, priority, confidence, reasoning, KB articles used and a draft reply grounded in those articles;
-3. passes through code-level guards: outages are always urgent, and confidence below 0.6, an "unclear" ticket, a refusal or any API error goes to **Human review** with a general reply.
-
-The v1 logistic regression stays as the baseline (`agent.py`).
-
-```
-ticket -> Claude (tool use) <-> search_knowledge_base
-                 |
-           submit_triage (JSON) -> guards -> route + draft reply  /  Human review
-```
-
-## Evaluation
-
-One fixed set, `eval/eval_tickets.csv`: 113 synthetic tickets (30 outage, 28 technical, 22 billing, 20 account, 14 unclear/vague) with slang, typos, mixed issues, single-home "no internet" lookalikes and vague one-liners. The labels were written by the author with AI help against the rules in `agent_config/system_prompt.md`, and they have **not** been independently reviewed. None of the tickets are in the baseline's training data.
-
-```bash
-python eval.py          # baseline only, free
-python eval.py --llm    # also the LLM agent: needs ANTHROPIC_API_KEY and costs money
-```
-
-Results are written to `results/eval_results.json` and per-ticket `results/predictions_*.csv`. Read the failures there, not only the summary.
-
-Definitions: **accuracy** = category correct over the 99 clear tickets, counting a hand-off to a person as a miss. **Outage recall** = true outages flagged urgent. **False urgent** = non-outage tickets flagged urgent. **Unclear sent to human** = share of the 14 vague tickets routed to a person.
-
-Baseline (logistic regression, run 2026-12-23): accuracy 82.8%, 92.9% when it auto-routes, outage recall 100% (30 of 30), 15 false urgent, 92.9% of unclear tickets sent to a person, $0 per ticket, about 1 ms.
-
-LLM agent: not yet run (no API key was available when this was written). Run `python eval.py --llm` and commit `results/`.
-
-## Tech stack
-
-Python, pandas, scikit-learn (TF-IDF and logistic regression, the baseline), Streamlit, Anthropic Python SDK (tool use)
-
-## Run it yourself
-
-```bash
-python -m venv venv
-venv\Scripts\activate
-pip install -r requirements.txt
-python make_tickets.py
-python train.py
-streamlit run app.py
-```
-
-## Next steps
-
-- Test on real, labelled support tickets
-- Connect to the Zendesk API to route tickets automatically
-- Track the success metrics live: routing time, accuracy, and duplicate tickets
+1. **Score the Claude agent**: set `ANTHROPIC_API_KEY` (and optionally
+   `CLAUDE_MODEL`, `CLAUDE_INPUT_USD_PER_MTOK`, `CLAUDE_OUTPUT_USD_PER_MTOK`
+   from Anthropic's pricing page) and run the eval command above against
+   the real 113-ticket set; publish whatever it actually scores, failures
+   included.
+2. **Fix a numbers nit before publishing**: the documented category split
+   (30+28+22+20+14) sums to 114, not 113 — check which category is off
+   by one against the eval CSV.
+3. **Push to GitHub**: blocked on repository selection for the Muse
+   GitHub App (403 on branch creation). Once Audu25/telecom-ticket-
+   triage-agent and Audu25/Clientporfolio are selected, push branches
+   + PRs for review; merging the portfolio PR to main deploys the
+   site via Vercel. Nothing is merged/deployed yet.
+4. **Update ufedoaudu.dev and LinkedIn** with `docs/case-study.md` and the
+   Featured description in `docs/recruiter-assets.md` — not done.
+5. Optional hardening: Postgres-backed queue/audit, real Zendesk API,
+   shadow-mode rollout against live tickets.

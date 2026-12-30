@@ -1,0 +1,19 @@
+# For clusters running the Prometheus Operator (kube-prometheus-stack).
+# Without the operator, the prometheus.io/* annotations on the
+# Deployment/Service cover plain Prometheus discovery instead.
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: triage
+  namespace: telecom-triage
+  labels:
+    app: triage
+    release: prometheus
+spec:
+  selector:
+    matchLabels:
+      app: triage
+  endpoints:
+    - port: http
+      path: /metrics/prometheus
+      interval: 15s

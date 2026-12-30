@@ -1,0 +1,25 @@
+id,ticket,label
+S001,"whole street has no internet since 6am neighbours too",outage
+S002,"entire estate offline, everyone in the group chat complaining",outage
+S003,"network down across our whole building, 40 flats affected",outage
+S004,"no wifi anywhere in the village after the storm",outage
+S005,"all of our road lost service, caretaker says its the provider",outage
+S006,"my router keeps dropping connection, only my house affected",technical
+S007,"wifi is slow in the back room, buffering every evening",technical
+S008,"vpn will not connect since the router reboot",technical
+S009,"just me with no internet, neighbour is fine",technical
+S010,"ethernet works but wifi signal is weak upstairs",technical
+S011,"why has my bill gone up this month, charged twice",billing
+S012,"direct debit taken but invoice shows a refund owed",billing
+S013,"overcharged £20 on my payment, please explain the bill",billing
+S014,"price increase on my bill without warning",billing
+S015,"forgot my password and cannot login to my account",account
+S016,"moving house next month, change my address please",account
+S017,"I want to cancel my contract and close the account",account
+S018,"upgrade my package, how do I change my account plan",account
+S019,"hello",unclear
+S020,"help",unclear
+S021,"it is broken again",unclear
+S022,"???",unclear
+S023,"whole town offline and also my bill is wrong",outage
+S024,"router lights red, only my flat, neighbours fine",technical
