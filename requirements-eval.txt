@@ -1,0 +1,5 @@
+# For `python eval.py`. scikit-learn is pinned because the saved model depends on its version.
+joblib==1.6.0
+scikit-learn==1.9.1
+# Only for `python eval.py --llm`:
+anthropic==2.25.0
