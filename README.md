@@ -4,13 +4,24 @@ Production-shaped upgrade of Ufedo Audu's Telecom Ticket Triage Agent
 (original: github.com/Audu25/telecom-ticket-triage-agent · case study:
 ufedoaudu.dev/work/telecom-ticket-triage). This folder is a fresh,
 original implementation of the documented design plus the production
-layer. Nothing here has been pushed or deployed.
+layer.
 
 **Headline (measured, v1 baseline, 2026-12-23):** 82.8% accuracy on 99
 clear hard tickets · 92.9% when auto-routing · 100% outage recall (30/30)
 · 15 false urgents · 92.9% of vague tickets handed to a human · $0/ticket.
 Claude agent: built, **not yet scored** — no numbers are claimed for it.
 Customer and data are synthetic; see `docs/case-study.md` limitations.
+
+## Operations console & monitoring (local demo · synthetic load)
+
+![Operations console running locally against synthetic demo load (120 seeded tickets, simulated ISP). Not production traffic.](docs/assets/console-preview.svg)
+
+![Grafana dashboard (provisioned in the repo) over Prometheus triage_* metrics, previewed from the same local synthetic load.](docs/assets/grafana-dashboard-preview.svg)
+
+Both previews are rendered from a local run seeded with synthetic demo
+load — LOCAL DEMO · SYNTHETIC LOAD, not production traffic. The live
+dashboard ships in `monitoring/grafana/dashboards/` and comes up with
+`docker compose up`.
 
 ## Run it (one command)
 
