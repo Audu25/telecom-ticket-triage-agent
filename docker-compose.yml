@@ -1,0 +1,68 @@
+# Senior platform stack — LOCAL DEMO ONLY.
+# All traffic is synthetic demo load against a simulated ISP.
+# One command:  docker compose up --build
+#   Console    http://localhost:8000/     (operations UI)
+#   API docs   http://localhost:8000/docs
+#   Prometheus http://localhost:9090
+#   Grafana    http://localhost:3000  (admin / $GRAFANA_ADMIN_PASSWORD, default admin)
+# Seed synthetic load:  python3 scripts/seed_demo.py --count 120
+services:
+  triage:
+    build: .
+    image: telecom-triage:local
+    ports:
+      - "8000:8000"
+    environment:
+      # auto = Claude when a key is present, offline baseline otherwise.
+      TRIAGE_PROVIDER: auto
+      # ANTHROPIC_API_KEY is read from your shell/.env — never commit it.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      CLAUDE_MODEL: ${CLAUDE_MODEL:-claude-sonnet-4-5}
+      AUDIT_LOG_PATH: data/audit.jsonl
+    volumes:
+      - ./data:/srv/data
+    healthcheck:
+      test: ["CMD", "python", "-c",
+             "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v3.2.1
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=7d
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    depends_on:
+      triage:
+        condition: service_healthy
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.5.0
+    ports:
+      - "3000:3000"
+    environment:
+      # Local demo credentials only — override in any real deployment.
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+volumes:
+  prometheus-data:
+  grafana-data:

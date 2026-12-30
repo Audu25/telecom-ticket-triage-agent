@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Triage Operations Console — Telecom Ticket Triage Agent</title>
+<style>
+:root{--bg:#0b1117;--panel:#111a23;--panel2:#16222e;--line:#223242;--text:#e6edf3;
+--muted:#8fa3b5;--accent:#2dd4bf;--accent2:#38bdf8;--warn:#fbbf24;--bad:#f87171;
+--good:#34d399;--radius:14px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);
+font:15px/1.5 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--accent2)}header{position:sticky;top:0;z-index:5;background:rgba(11,17,23,.92);
+backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.hbar{display:flex;align-items:center;gap:16px;padding:14px 0;flex-wrap:wrap}
+.logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));
+display:grid;place-items:center;font-weight:800;color:#06231f}
+h1{font-size:19px;margin:0}.sub{color:var(--muted);font-size:13px}
+.pill{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.tag{border:1px solid var(--line);background:var(--panel);border-radius:999px;
+padding:4px 12px;font-size:12.5px;color:var(--muted)}
+.tag b{color:var(--text)}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;
+background:var(--good);margin-right:6px}
+main{padding:22px 0 48px}.grid{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(6,1fr)}
+@media(max-width:1000px){.kpis{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:560px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.kpi .label{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.kpi .value{font-size:30px;font-weight:750;margin:4px 0 2px}
+.kpi .note{color:var(--muted);font-size:12.5px}
+.cols{grid-template-columns:1.15fr .85fr;margin-top:16px}
+@media(max-width:900px){.cols{grid-template-columns:1fr}}
+h2{font-size:16px;margin:0 0 4px}.hint{color:var(--muted);font-size:13px;margin:0 0 12px}
+textarea{width:100%;min-height:96px;background:var(--panel2);color:var(--text);
+border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;resize:vertical}
+button{background:linear-gradient(135deg,var(--accent),var(--accent2));border:0;color:#04231e;
+font-weight:700;border-radius:10px;padding:10px 18px;cursor:pointer;font-size:14px}
+button.ghost{background:var(--panel2);color:var(--text);border:1px solid var(--line);font-weight:600}
+button.small{padding:6px 12px;font-size:13px}
+button:hover{filter:brightness(1.08)}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.samples button{font-size:12.5px;padding:6px 10px}
+.decision{display:none;margin-top:14px;border:1px solid var(--line);border-radius:12px;
+background:var(--panel2);padding:14px}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.badge{border-radius:999px;padding:3px 11px;font-size:12.5px;font-weight:700;border:1px solid var(--line)}
+.b-outage{background:#3b1220;color:#fda4af}.b-urgent{background:#3a2a08;color:var(--warn)}
+.b-route{background:#0b2e2a;color:var(--accent)}.b-human{background:#2e2108;color:var(--warn)}
+.b-cat{background:#12283d;color:var(--accent2)}
+.confbar{height:8px;background:#0b1117;border-radius:99px;overflow:hidden;margin:6px 0 2px}
+.confbar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent))}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:4px 12px;font-size:13.5px;margin-top:10px}
+.kv dt{color:var(--muted)}.kv dd{margin:0;word-break:break-word}
+.reply{background:#0b1117;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.empty{color:var(--muted);padding:14px 4px;font-size:14px}
+.eval{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:800px){.eval{grid-template-columns:repeat(2,1fr)}}
+.eval .card{background:var(--panel2)}.eval .value{font-size:26px;font-weight:750}
+.pending{color:var(--warn);font-weight:700}
+.flow{display:flex;align-items:stretch;gap:0;flex-wrap:wrap;margin-top:8px}
+.step{flex:1;min-width:118px;background:var(--panel2);border:1px solid var(--line);
+border-radius:12px;padding:10px;text-align:center;font-size:12.5px}
+.step b{display:block;font-size:13px;margin-bottom:2px}.step span{color:var(--muted)}
+.arrow{align-self:center;color:var(--accent);padding:0 5px;font-weight:800}
+footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding:18px 0 30px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}
+</style>
+</head>
+<body>
+<header><div class="wrap hbar">
+  <div class="logo">T</div>
+  <div><h1>Support Triage — Operations Console</h1>
+  <div class="sub">Telecom Ticket Triage Agent · simulated ISP · synthetic data</div></div>
+  <div class="pill">
+    <span class="tag"><span class="dot" id="statusDot"></span><b id="status">checking…</b></span>
+    <span class="tag">provider <b id="provider">—</b></span>
+    <span class="tag">confidence floor <b>60%</b></span>
+    <span class="tag"><a href="/docs">API docs</a> · <a href="/metrics/prometheus">Prometheus</a></span>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <section class="grid kpis" aria-label="Key metrics">
+    <div class="card kpi"><div class="label">Tickets triaged</div><div class="value" id="kTotal">0</div><div class="note">this service session</div></div>
+    <div class="card kpi"><div class="label">Auto-route rate</div><div class="value" id="kAuto">—</div><div class="note">rest go to a human</div></div>
+    <div class="card kpi"><div class="label">Review queue</div><div class="value" id="kQueue">0</div><div class="note">pending human decisions</div></div>
+    <div class="card kpi"><div class="label">Outages flagged</div><div class="value" id="kOutage">0</div><div class="note">target: routed &lt; 5 min</div></div>
+    <div class="card kpi"><div class="label">Median latency</div><div class="value" id="kLatency">—</div><div class="note" id="kP95">p95 —</div></div>
+    <div class="card kpi"><div class="label">Cost / ticket</div><div class="value" id="kCost">$0</div><div class="note">baseline provider</div></div>
+  </section>
+
+  <section class="grid cols">
+    <div class="card">
+      <h2>Triage a ticket</h2>
+      <p class="hint">PII is redacted before the provider sees the text. The model proposes;
+      deterministic guards decide priority and human handoff.</p>
+      <textarea id="ticket" placeholder="e.g. Whole street has no internet since 6pm, neighbours too…"></textarea>
+      <div class="row samples">
+        <button class="ghost" data-sample="Whole street offline since 6pm, neighbours too, router light is red">Outage</button>
+        <button class="ghost" data-sample="You charged me twice this month and the bill makes no sense">Billing</button>
+        <button class="ghost" data-sample="Wifi drops every evening in the back bedroom but works near the router">Technical</button>
+        <button class="ghost" data-sample="it is broken">Vague</button>
+        <button id="seedBtn" class="ghost">Seed synthetic demo load</button>
+        <button id="triageBtn" style="margin-left:auto">Triage ticket</button>
+      </div>
+      <div class="decision" id="decision"></div>
+    </div>
+
+    <div class="card">
+      <h2>Human-review queue</h2>
+      <p class="hint">Low-confidence and unclear tickets land here with a general reply —
+      never a category-specific promise a human hasn't approved.</p>
+      <div id="queue"><div class="empty">Queue is empty. Seed the demo load or triage a vague ticket.</div></div>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:16px">
+    <h2>Evaluation — measured, not marketed</h2>
+    <p class="hint">v1 TF-IDF baseline on 113 deliberately hard synthetic tickets (99 clear, 14 vague),
+    measured 2026-12-23. Handoff counts as a miss. Claude agent: built,
+    <span class="pending">not yet scored</span> — no numbers claimed until it runs on the same set.</p>
+    <div class="eval">
+      <div class="card"><div class="label sub">Accuracy (clear tickets)</div><div class="value">82.8%</div><div class="sub">target ≥90% — not yet met overall</div></div>
+      <div class="card"><div class="label sub">Outage recall</div><div class="value">100%</div><div class="sub">30/30 outages caught; 15 false urgents</div></div>
+      <div class="card"><div class="label sub">Auto-routed</div><div class="value">42.4%</div><div class="sub">92.9% correct when it auto-routes</div></div>
+      <div class="card"><div class="label sub">Vague → human</div><div class="value">92.9%</div><div class="sub">the rest of the safety story</div></div>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:16px">
+    <h2>How a ticket flows</h2>
+    <div class="flow">
+      <div class="step"><b>Ticket</b><span>API / Zendesk webhook</span></div><div class="arrow">→</div>
+      <div class="step"><b>PII redaction</b><span>before model &amp; logs</span></div><div class="arrow">→</div>
+      <div class="step"><b>Provider</b><span>baseline or Claude + KB search</span></div><div class="arrow">→</div>
+      <div class="step"><b>Guards in code</b><span>outage⇒urgent · &lt;60%⇒human</span></div><div class="arrow">→</div>
+      <div class="step"><b>Route / review</b><span>team queue or human</span></div><div class="arrow">→</div>
+      <div class="step"><b>Audit + metrics</b><span>trace, cost, Prometheus</span></div>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:16px">
+    <h2>Audit trail</h2>
+    <p class="hint">Every decision, redacted text only. Also exported as Prometheus metrics for Grafana.</p>
+    <div id="audit"><div class="empty">No decisions yet this session.</div></div>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  Simulated forward-deployed engagement: the customer and all tickets are synthetic and nothing here
+  has run in a live support team. Dashboard figures above are this local session only.
+  Built by Ufedo Audu — Forward Deployed AI Engineer, London.
+</div></footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function j(url,opts){const r=await fetch(url,opts);if(!r.ok)throw new Error(url+" "+r.status);return r.json()}
+async function refresh(){
+  try{const h=await j("/health");$("status").textContent=h.status==="ok"?"service healthy":h.status;
+    $("provider").textContent=h.provider+(h.claude_key_configured?" (key set)":" (offline)");}
+  catch(e){$("status").textContent="unreachable";$("statusDot").style.background="var(--bad)"}
+  const m=await j("/metrics"),c=m.counters||{};
+  $("kTotal").textContent=c.tickets_total||0;
+  $("kAuto").textContent=c.tickets_total?Math.round(m.auto_route_rate*100)+"%":"—";
+  $("kQueue").textContent=m.pending_reviews;
+  $("kOutage").textContent=m.outages_total||0;
+  $("kLatency").textContent=c.tickets_total?m.median_latency_ms+" ms":"—";
+  $("kP95").textContent="p95 "+(c.tickets_total?m.p95_latency_ms+" ms":"—");
+  $("kCost").textContent="$"+(m.avg_cost_per_ticket_usd||0);
+  const q=await j("/review-queue?status=pending");
+  $("queue").innerHTML=q.length?`<table><tr><th>Ticket</th><th>Category</th><th>Conf.</th><th></th></tr>${
+    q.map(i=>`<tr><td>${esc(i.redacted_text.slice(0,90))}</td><td>${esc(i.result.category)}</td>
+    <td>${Math.round(i.result.confidence*100)}%</td>
+    <td style="white-space:nowrap"><button class="small" onclick="decide('${i.review_id}','approve')">Approve</button>
+    <button class="small ghost" onclick="decide('${i.review_id}','reject')">Reject</button></td></tr>`).join("")}</table>`
+    :'<div class="empty">Queue is empty. Seed the demo load or triage a vague ticket.</div>';
+  const a=await j("/audit?limit=12");
+  $("audit").innerHTML=a.length?`<table><tr><th>Ticket</th><th>Category</th><th>Priority</th><th>Route</th><th>Conf.</th><th>Latency</th><th>Guards</th></tr>${
+    a.slice().reverse().map(e=>`<tr><td class="mono">${esc(e.ticket_id)}</td><td>${esc(e.category)}</td>
+    <td>${esc(e.priority)}</td><td>${esc(e.route)}</td><td>${Math.round(e.confidence*100)}%</td>
+    <td>${e.latency_ms} ms</td><td class="mono">${esc((e.guard_actions||[]).join(", ")||"—")}</td></tr>`).join("")}</table>`
+    :'<div class="empty">No decisions yet this session.</div>';
+}
+async function decide(id,action){
+  await j(`/review-queue/${id}/${action}`,{method:"POST",headers:{"content-type":"application/json"},
+    body:JSON.stringify({reviewer:"console"})});refresh();}
+function showDecision(r){
+  const d=$("decision");d.style.display="block";
+  d.innerHTML=`<div class="badges">
+    <span class="badge b-cat">${esc(r.category)}</span>
+    <span class="badge ${r.priority==="urgent"?"b-urgent":"b-cat"}">${esc(r.priority)}</span>
+    <span class="badge ${r.human_review?"b-human":"b-route"}">${r.human_review?"human review":esc(r.route)}</span>
+    ${r.pii_redacted?'<span class="badge b-human">PII redacted</span>':""}</div>
+    <div class="sub">confidence ${Math.round(r.confidence*100)}% · ${r.latency_ms} ms · $${r.cost_usd??0} · ${esc(r.provider)}</div>
+    <div class="confbar"><i style="width:${Math.round(r.confidence*100)}%"></i></div>
+    <dl class="kv"><dt>Why</dt><dd>${esc(r.reasoning||"—")}</dd>
+    <dt>Guards</dt><dd class="mono">${esc((r.guard_actions||[]).join(", ")||"none triggered")}</dd>
+    <dt>KB articles</dt><dd>${esc((r.kb_articles||[]).join(", ")||"—")}</dd>
+    <dt>Trace</dt><dd class="mono">${esc(r.trace_id.slice(0,16))}…</dd></dl>
+    <p class="sub" style="margin:10px 0 4px">Draft first reply</p><div class="reply">${esc(r.draft_reply)}</div>`;
+}
+$("triageBtn").onclick=async()=>{
+  const text=$("ticket").value.trim();if(!text)return;
+  const r=await j("/triage",{method:"POST",headers:{"content-type":"application/json"},
+    body:JSON.stringify({text,channel:"console"})});
+  showDecision(r);refresh();};
+document.querySelectorAll("[data-sample]").forEach(b=>b.onclick=()=>{$("ticket").value=b.dataset.sample;$("triageBtn").click()});
+const DEMO=["Whole street offline, neighbours too, no internet since 6pm",
+"You charged me twice this month, bill is wrong","Wifi keeps dropping in the evening, router reboots itself",
+"Locked out of my account, password reset email never arrives","it is broken",
+"Area outage again? Everyone on our road has no service","Refund for the outage last week please",
+"Speed is 10mbps instead of 500, ethernet too","help","Change the name on my account please",
+"Billing charged after I cancelled","No dial tone and broadband down for the whole building"];
+$("seedBtn").onclick=async()=>{
+  for(const text of DEMO)await j("/triage",{method:"POST",headers:{"content-type":"application/json"},
+    body:JSON.stringify({text,channel:"synthetic-demo-seed"})});
+  refresh();};
+refresh();setInterval(refresh,15000);
+</script>
+</body>
+</html>

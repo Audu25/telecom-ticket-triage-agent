@@ -1,0 +1,14 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: telecom-triage
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - deployment.yaml
+  - service.yaml
+  - hpa.yaml
+  - grafana-dashboard-configmap.yaml
+  # Optional, apply deliberately:
+  # - secret.example.yaml      # template only — create the real Secret out-of-band
+  # - ingress.example.yaml     # set host/TLS/auth first
+  # - servicemonitor.yaml      # only with the Prometheus Operator

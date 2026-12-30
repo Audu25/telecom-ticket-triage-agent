@@ -1,0 +1,16 @@
+{
+  "provider": "deterministic",
+  "tickets": 24,
+  "clear_tickets": 20,
+  "unclear_tickets": 4,
+  "accuracy_pct": 85.0,
+  "accuracy_when_auto_routed_pct": 100.0,
+  "auto_routed_pct": 85.0,
+  "outage_recall_pct": 100.0,
+  "outages_in_set": 6,
+  "false_urgent_count": 1,
+  "unclear_sent_to_human_pct": 100.0,
+  "cost_per_ticket_usd": 0.0,
+  "latency_median_s": 0.0,
+  "latency_p95_s": 0.0
+}
