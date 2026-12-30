@@ -1,16 +1,45 @@
-# Telecom Ticket Triage Agent — Senior FDE Upgrade
+# Telecom Ticket Triage Agent
 
-Production-shaped upgrade of Ufedo Audu's Telecom Ticket Triage Agent
-(original: github.com/Audu25/telecom-ticket-triage-agent · case study:
-ufedoaudu.dev/work/telecom-ticket-triage). This folder is a fresh,
-original implementation of the documented design plus the production
-layer.
+[![CI](https://github.com/Audu25/telecom-ticket-triage-agent/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Audu25/telecom-ticket-triage-agent/actions/workflows/ci.yml)
 
-**Headline (measured, v1 baseline, 2026-12-23):** 82.8% accuracy on 99
-clear hard tickets · 92.9% when auto-routing · 100% outage recall (30/30)
-· 15 false urgents · 92.9% of vague tickets handed to a human · $0/ticket.
-Claude agent: built, **not yet scored** — no numbers are claimed for it.
-Customer and data are synthetic; see `docs/case-study.md` limitations.
+Sorts support tickets for an internet provider, flags outages as urgent, routes each ticket to a
+team and drafts a first reply. Safety rules run in code, and anything uncertain goes to a person.
+
+**This is a simulated engagement on synthetic data.** The customer is fictional and it has never
+run in a live support team. The full story is in the
+[case study](https://www.ufedoaudu.dev/work/telecom-ticket-triage).
+
+## Run the evaluation
+
+```bash
+pip install -r requirements-eval.txt
+python eval.py            # first model only: free, no API key
+python eval.py --llm      # also scores the Claude agent: needs ANTHROPIC_API_KEY and costs money
+```
+
+## Results
+
+A fixed set of 113 deliberately hard tickets: 99 clear and 14 vague. Measured 23 December 2026.
+
+| Measure | First model (logistic regression) |
+|---|---|
+| Outages flagged urgent | 100% (30 of 30) |
+| Right category, clear tickets | 82.8% (82 of 99), against a 90% target |
+| Clear tickets routed without a person | 42.4% (42 of 99) |
+| Right category when routed without a person | 92.9% (39 of 42) |
+| Vague tickets sent to a person | 92.9% (13 of 14) |
+| Tickets wrongly flagged urgent | 15 |
+| Cost per ticket | $0 |
+
+The Claude agent (`llm_agent.py`) is built and has not been scored yet. Every prediction is in
+[`results/`](results/).
+
+## What is in here
+
+- **First model:** `train.py` and `eval.py`. This is what the results above measure.
+- **Claude agent:** `llm_agent.py`, scored by `eval.py --llm`.
+- **Service:** `app/`, a FastAPI service with guards, a review queue and an audit log. It decides
+  with offline keyword rules or its own Claude provider, not with the first model.
 
 ## Operations console & monitoring (local demo · synthetic load)
 
@@ -23,13 +52,13 @@ load — LOCAL DEMO · SYNTHETIC LOAD, not production traffic. The live
 dashboard ships in `monitoring/grafana/dashboards/` and comes up with
 `docker compose up`.
 
-## Run it (one command)
+## Run the service
 
 ```bash
-./run.sh            # creates .venv, installs deps, serves on :8000
-# or the full platform stack (app + Prometheus + Grafana):
+./run.sh            # creates .venv, installs dependencies, serves on :8000
+# or the full stack (app, Prometheus and Grafana):
 docker compose up --build
-python3 scripts/seed_demo.py --count 120   # SYNTHETIC demo load only
+python3 scripts/seed_demo.py --count 120   # synthetic demo load only
 ```
 
 - **Operations console:** http://localhost:8000/ (KPIs, live triage,
@@ -62,28 +91,29 @@ Provider selection: `TRIAGE_PROVIDER=auto|deterministic|claude`.
 otherwise the offline deterministic baseline runs. Keys are never accepted
 in request bodies or written to logs.
 
-## Test and evaluate
+## Test the service
 
 ```bash
-.venv/bin/python -m pytest tests/ -q          # guards, PII, API flow
-.venv/bin/python -m eval.run_eval             # offline sample-set scores
-.venv/bin/python -m eval.gate                 # CI regression gate
-ANTHROPIC_API_KEY=... .venv/bin/python -m eval.run_eval --provider claude \
-  --csv <path-to-113-ticket-eval.csv> --out eval/claude_results.json
+pip install -r requirements.txt
+python -m pytest -q      # 17 tests: guards, redaction, providers, API flow, metrics
+python -m eval.gate      # keyword rules against their floor, on a 24-ticket sample
 ```
+
+CI runs both on every change, re-runs the 113-ticket evaluation of the first model, and fails if
+its results no longer match the published ones.
 
 ## Layout
 
 | Path | What |
 |---|---|
 | `app/main.py` | FastAPI endpoints: / (console), /triage, /webhooks/zendesk, /review-queue, /audit, /health, /metrics, /metrics/prometheus |
-| `app/static/console.html` | Senior operations console (vanilla HTML/CSS/JS, no CDN) |
+| `app/static/console.html` | Operations console (vanilla HTML/CSS/JS, no CDN) |
 | `app/metrics_prom.py` | Dependency-free Prometheus registry (counters, latency histogram, gauges) |
 | `monitoring/` | Prometheus scrape config + provisioned Grafana datasource/dashboard (12 panels) |
 | `k8s/` | Kubernetes manifests: deployment, service, HPA, config/secret templates, ServiceMonitor, dashboard ConfigMap |
 | `scripts/seed_demo.py` | Seeds clearly-labelled SYNTHETIC demo load |
 | `scripts/render_assets.py` | Renders labelled website preview images from a seeded service |
-| `docs/assets/`, `docs/website-assets.md` | Console/dashboard previews + placement & honest captions for ufedoaudu.dev |
+| `docs/assets/` | Console and dashboard previews |
 | `app/providers.py` | Provider abstraction: offline deterministic + Claude tool-use |
 | `app/guards.py` | Deterministic guards: outage⇒urgent, <60% or unclear⇒human, general reply on handoff |
 | `app/pii.py` | PII redaction before model/log/storage |
@@ -92,27 +122,5 @@ ANTHROPIC_API_KEY=... .venv/bin/python -m eval.run_eval --provider claude \
 | `app/kb.py` | Approved-policy knowledge base |
 | `eval/` | Scoring harness, CI gate, sample eval set + sample results |
 | `tests/` | Guard, PII, provider and end-to-end API tests |
-| `docs/case-study.md` | Senior decision-led case study |
-| `docs/recruiter-assets.md` | 60s / 3min talk tracks, Q&A, LinkedIn + CV bullets |
-| `docs/teach-me-guide.md` | Study guide so Ufedo owns every detail |
+| `docs/case-study.md` | Case study |
 | `Dockerfile`, `docker-compose.yml`, `.github/workflows/ci.yml` | Packaging + CI (tests + eval gate) |
-
-## What remains for Ufedo (needs his approval — NOT done)
-
-1. **Score the Claude agent**: set `ANTHROPIC_API_KEY` (and optionally
-   `CLAUDE_MODEL`, `CLAUDE_INPUT_USD_PER_MTOK`, `CLAUDE_OUTPUT_USD_PER_MTOK`
-   from Anthropic's pricing page) and run the eval command above against
-   the real 113-ticket set; publish whatever it actually scores, failures
-   included.
-2. **Fix a numbers nit before publishing**: the documented category split
-   (30+28+22+20+14) sums to 114, not 113 — check which category is off
-   by one against the eval CSV.
-3. **Push to GitHub**: blocked on repository selection for the Muse
-   GitHub App (403 on branch creation). Once Audu25/telecom-ticket-
-   triage-agent and Audu25/Clientporfolio are selected, push branches
-   + PRs for review; merging the portfolio PR to main deploys the
-   site via Vercel. Nothing is merged/deployed yet.
-4. **Update ufedoaudu.dev and LinkedIn** with `docs/case-study.md` and the
-   Featured description in `docs/recruiter-assets.md` — not done.
-5. Optional hardening: Postgres-backed queue/audit, real Zendesk API,
-   shadow-mode rollout against live tickets.
